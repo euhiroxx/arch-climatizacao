@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCH Eng | Sistema Integrado</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --sidebar-bg: #0f172a;
+            --sidebar-input: #1e293b;
+            --accent: #0284c7;
+            --accent-light: #38bdf8;
+            --eco: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --paper: #ffffff;
+            --preview-bg: #cbd5e1;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body { margin: 0; font-family: 'Inter', sans-serif; height: 100vh; display: flex; overflow: hidden; background: var(--sidebar-bg); }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--sidebar-bg); }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 420px; background: var(--sidebar-bg); color: var(--text-main);
+            padding: 20px; overflow-y: auto; border-right: 1px solid #334155;
+            display: flex; flex-direction: column; gap: 12px;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.2); z-index: 10;
+        }
+
+        .header-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 5px; padding-bottom: 15px; border-bottom: 1px solid #334155; }
+        .header-brand h1 { font-size: 1.2rem; font-weight: 800; margin: 0; letter-spacing: -0.5px; line-height: 1.2; }
+        .status-save { font-size: 10px; color: var(--eco); display: flex; align-items: center; gap: 4px; opacity: 0; transition: opacity 0.5s; }
+
+        .category-title {
+            font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-light);
+            margin-top: 10px; margin-bottom: 5px; font-weight: 700; display: flex; align-items: center; gap: 5px;
+        }
+
+        .input-group { margin-bottom: 8px; }
+        label { display: block; font-size: 0.75rem; margin-bottom: 4px; color: var(--text-muted); }
+        input, select {
+            width: 100%; background: var(--sidebar-input); border: 1px solid #334155; color: white;
+            padding: 8px 10px; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 0.85rem;
+            transition: 0.2s; box-sizing: border-box;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--accent-light); background: #172033; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 5px; }
+
+        /* Equipamentos */
+        .equip-manager { background: #172236; padding: 10px; border-radius: 6px; border: 1px solid #334155; }
+        .equip-controls { display: flex; gap: 5px; margin-bottom: 5px; }
+        .btn-add { background: var(--accent); color: white; border: none; border-radius: 4px; padding: 0 10px; font-weight: bold; cursor: pointer; font-size: 1rem; }
+        .equip-list { list-style: none; padding: 0; margin: 0; max-height: 100px; overflow-y: auto; }
+        .equip-item { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 5px 8px; margin-bottom: 4px; border-radius: 4px; font-size: 0.75rem; }
+        .btn-remove { color: var(--danger); cursor: pointer; font-weight: bold; padding-left: 5px; }
+        .total-display { text-align: right; font-size: 0.8rem; font-weight: 700; color: var(--accent-light); margin-top: 5px; border-top: 1px solid #334155; padding-top: 5px;}
+
+        /* Energia */
+        .energy-box { border: 1px solid var(--eco); background: rgba(16, 185, 129, 0.05); }
+        .energy-result { display: flex; justify-content: space-between; font-size: 0.8rem; margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.1); }
+
+        /* Botões de Ação */
+        .action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        
+        .btn-reset {
+            background: transparent; border: 1px solid var(--warning); color: var(--warning);
+            padding: 10px; border-radius: 6px; font-weight: 600; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 5px; transition: 0.2s;
+        }
+        .btn-reset:hover { background: var(--warning); color: #0f172a; }
+
+        .btn-whatsapp {
+            background: #25D366; border: none; color: white;
+            padding: 10px; border-radius: 6px; font-weight: 600; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 5px; transition: 0.2s;
+        }
+        .btn-whatsapp:hover { background: #1ebc57; }
+
+        .btn-print {
+            background: linear-gradient(135deg, var(--accent), #0369a1); color: white;
+            border: none; padding: 15px; border-radius: 8px; font-weight: 600; cursor: pointer;
+            margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: transform 0.2s; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3); width: 100%;
+        }
+        .btn-print:hover { transform: translateY(-2px); }
+
+        /* PREVIEW AREA */
+        .preview-area { flex: 1; background: var(--preview-bg); padding: 40px; overflow-y: auto; display: flex; justify-content: center; }
+        
+        #paper {
+            background: white; 
+            width: 210mm; 
+            min-height: 290mm; 
+            padding: 20mm;
+            box-sizing: border-box; 
+            color: #1e293b; 
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
+            margin-bottom: 50px;
+        }
+
+        .print-mode { box-shadow: none !important; margin: 0 !important; border: none !important; min-height: auto !important; }
+
+        /* RELATORIO STYLES */
+        .rpt-header { 
+            border-bottom: 3px solid #0f172a; 
+            padding-bottom: 15px; 
+            margin-bottom: 25px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        
+        .rpt-logo-container { display: flex; align-items: center; gap: 15px; }
+        .rpt-logo-text h2 { margin: 0; color: #0f172a; font-size: 24px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+        .rpt-logo-text p { margin: 3px 0 0 0; font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; }
+
+        .rpt-section { margin-bottom: 15px; }
+        .rpt-title { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 8px; }
+        
+        .tech-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .tech-table th { text-align: left; background: #f1f5f9; padding: 6px; color: #475569; font-weight: 700; border-bottom: 2px solid #e2e8f0; }
+        .tech-table td { padding: 6px; border-bottom: 1px solid #f1f5f9; }
+        .tech-table tr:last-child td { border-bottom: 2px solid #0f172a; font-weight: 700; font-size: 14px; background: #f8fafc; }
+
+        .final-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 15px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .final-val { font-size: 24px; font-weight: 800; color: #0369a1; }
+
+        .eco-pdf-box { background: #ecfdf5; border: 1px solid #10b981; border-radius: 6px; padding: 10px; margin-top: 15px; display: flex; justify-content: space-around; font-size: 11px; }
+        .eco-item strong { display: block; font-size: 14px; color: #059669; }
+
+        .footer { position: absolute; bottom: 12mm; left: 20mm; right: 20mm; text-align: center; font-size: 8px; color: #94a3b8; border-top: 1px solid #f1f5f9; padding-top: 10px; line-height: 1.4; }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; overflow-y: scroll; }
+            .sidebar { width: 100%; height: auto; border-right: none; }
+            .preview-area { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="header-brand">
+            <span class="material-symbols-outlined" style="font-size: 32px; color: var(--accent-light);">ac_unit</span>
+            <div style="flex:1">
+                <h1>ARCH CLIMATIZAÇÃO</h1>
+                <span style="font-size: 11px; font-weight: 500; color: #94a3b8;">Sistema Integrado de Engenharia</span>
+            </div>
+            <div id="saveStatus" class="status-save"><span class="material-symbols-outlined" style="font-size:14px">cloud_done</span> Salvo</div>
+        </div>
+
+        <div class="category-title"><span class="material-symbols-outlined" style="font-size:14px;">person</span> PROJETO</div>
+        <div class="input-group">
+            <label>Cliente / Obra</label>
+            <input type="text" id="inCliente" placeholder="Nome do Cliente" oninput="calc()">
+        </div>
+        <div class="grid-2">
+            <div class="input-group"><label>Região/Clima</label>
+                <select id="inRegiao" onchange="calc()">
+                    <option value="1.0">Sudeste (Padrão)</option>
+                    <option value="1.15">Norte/NE (Quente)</option>
+                    <option value="0.9">Sul (Ameno)</option>
+                </select>
+            </div>
+            <div class="input-group"><label>Voltagem</label>
+                <select id="inVolt" onchange="calc()">
+                    <option>220V Mono</option>
+                    <option>220V Bifásico</option>
+                    <option>380V Trifásico</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="category-title"><span class="material-symbols-outlined" style="font-size:14px;">foundation</span> ESTRUTURA</div>
+        <div class="grid-2">
+            <div class="input-group"><label>Área Piso (m²)</label><input type="number" id="inArea" value="20" oninput="calc()"></div>
+            <div class="input-group"><label>Pé Direito (m)</label><input type="number" id="inPD" value="2.8" step="0.1" oninput="calc()"></div>
+        </div>
+        <div class="input-group"><label>Tipo de Teto</label>
+            <select id="inTeto" onchange="calc()">
+                <option value="15">Laje com andar acima</option>
+                <option value="25">Laje exposta ao sol</option>
+                <option value="35">Telhado sem laje</option>
+                <option value="50">Telhado Zinco</option>
+            </select>
+        </div>
+        <div class="input-group"><label>Tipo de Parede</label>
+            <select id="inParede" onchange="calc()">
+                <option value="20">Alvenaria Padrão (20cm)</option>
+                <option value="30">Parede Fina / Vidro</option>
+                <option value="10">Parede Grossa / Isolada</option>
+            </select>
+        </div>
+
+        <div class="category-title"><span class="material-symbols-outlined" style="font-size:14px;">wb_sunny</span> INSOLAÇÃO (M²)</div>
+        <div class="grid-4">
+            <div class="input-group"><label>Sul</label><input type="number" id="winS" placeholder="Sul" oninput="calc()"></div>
+            <div class="input-group"><label>Norte</label><input type="number" id="winN" placeholder="Nrt" oninput="calc()"></div>
+            <div class="input-group"><label>Leste</label><input type="number" id="winL" placeholder="Les" oninput="calc()"></div>
+            <div class="input-group"><label>Oeste</label><input type="number" id="winO" placeholder="Oes" oninput="calc()"></div>
+        </div>
+        <div class="input-group"><label>Proteção Solar</label>
+            <select id="inCortina" onchange="calc()">
+                <option value="1.0">Sem proteção</option>
+                <option value="0.75">Cortina/Persiana</option>
+                <option value="0.55">Película/Blackout</option>
+            </select>
+        </div>
+
+        <div class="category-title"><span class="material-symbols-outlined" style="font-size:14px;">groups</span> INTERNA & EQUIPAMENTOS</div>
+        <div class="input-group">
+            <label>Pessoas (Atividade)</label>
+            <div style="display: flex; gap: 5px;">
+                <input type="number" id="inPessoas" value="2" oninput="calc()" style="width: 50px;">
+                <select id="inAtiv" onchange="calc()">
+                    <option value="450">Escritório/Repouso</option>
+                    <option value="600">Loja/Trabalho Leve</option>
+                    <option value="900">Academia/Intenso</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Gerenciador de Equipamentos</label>
+            <div class="equip-manager">
+                <div class="equip-controls">
+                    <select id="selEquipList" onchange="toggleCustomInput()">
+                        <optgroup label="Escritório / TI">
+                            <option value="pc_office|200">PC Escritório (200W)</option>
+                            <option value="pc_gamer|500">PC Gamer (500W)</option>
+                            <option value="notebook|60">Notebook (60W)</option>
+                            <option value="monitor|40">Monitor (40W)</option>
+                            <option value="impressora|400">Impressora Laser (400W)</option>
+                            <option value="servidor|600">Servidor Torre (600W)</option>
+                            <option value="modem|20">Modem/Roteador (20W)</option>
+                            <option value="projetor|300">Projetor (300W)</option>
+                        </optgroup>
+                        <optgroup label="Eletrodomésticos">
+                            <option value="tv_led|120">TV LED 40-50" (120W)</option>
+                            <option value="tv_grande|200">TV 60"+ (200W)</option>
+                            <option value="frigobar|150">Frigobar (150W)</option>
+                            <option value="geladeira|300">Geladeira (300W)</option>
+                            <option value="freezer|400">Freezer (400W)</option>
+                            <option value="microondas|1000">Microondas (Uso contínuo 1kW)</option>
+                            <option value="cafeteira|800">Cafeteira (800W)</option>
+                            <option value="bebedouro|100">Bebedouro (100W)</option>
+                        </optgroup>
+                        <optgroup label="Comercial / Saúde">
+                            <option value="secador|1500">Secador Cabelo (1500W)</option>
+                            <option value="autoclave|2000">Autoclave (2000W)</option>
+                            <option value="cadeira_odonto|150">Cadeira Odonto (150W)</option>
+                            <option value="esterilizador|500">Esterilizador (500W)</option>
+                        </optgroup>
+                        <option value="custom|0">Outro (Personalizado)</option>
+                    </select>
+                    <button class="btn-add" onclick="addEquip()" title="Adicionar">+</button>
+                </div>
+                <div id="divCustomWatts" style="display:none; margin-bottom:5px;">
+                    <input type="number" id="inCustomWatts" placeholder="Digite os Watts">
+                </div>
+                <ul class="equip-list" id="ulEquipList"></ul>
+                <div class="total-display">Total: <span id="displayTotalWatts">0</span> Watts</div>
+                <input type="hidden" id="inWatts" value="0">
+            </div>
+        </div>
+
+        <div class="category-title" style="color: var(--eco);"><span class="material-symbols-outlined" style="font-size:14px;">savings</span> ESTIMATIVA DE CONSUMO (R$)</div>
+        <div class="equip-manager energy-box">
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>Tarifa kWh (R$)</label>
+                    <input type="number" id="inTarifa" value="0.90" step="0.01" oninput="calc()">
+                </div>
+                <div class="input-group">
+                    <label>Horas/Dia</label>
+                    <input type="number" id="inHoras" value="8" oninput="calc()">
+                </div>
+            </div>
+            <div class="energy-result"><span>Convencional: <strong id="resCustConv">R$ 00,00</strong></span></div>
+            <div class="energy-result" style="color: var(--eco);"><span>Inverter (40% off): <strong id="resCustInv">R$ 00,00</strong></span></div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn-reset" onclick="resetForm()" title="Limpar tudo">
+                <span class="material-symbols-outlined">restart_alt</span> Novo
+            </button>
+            <button class="btn-whatsapp" onclick="copyWhatsapp()" title="Copiar resumo">
+                <span class="material-symbols-outlined">content_copy</span> Resumo
+            </button>
+        </div>
+
+        <button class="btn-print" onclick="printPDF()">
+            <span class="material-symbols-outlined">print</span> BAIXAR PDF OFICIAL
+        </button>
+    </div>
+
+    <div class="preview-area">
+        <div id="paper">
+            <div class="rpt-header">
+                <div class="rpt-logo-container">
+                    <span class="material-symbols-outlined" style="font-size: 42px; color: #0284c7;">ac_unit</span>
+                    <div class="rpt-logo-text">
+                        <h2>ARCH CLIMATIZAÇÃO</h2>
+                        <p>Engenharia Mecânica & Conforto Térmico</p>
+                    </div>
+                </div>
+
+                <div style="text-align: right; font-size: 11px; color: #64748b;">
+                    <strong>MEMORIAL DE CÁLCULO TÉCNICO</strong><br>
+                    Data: <span id="outData"></span><br>
+                    Ref: <span id="outRef"></span>
+                </div>
+            </div>
+
+            <div class="rpt-section">
+                <div class="rpt-title">1. Dados Gerais</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px;">
+                    <div><strong>Cliente:</strong> <span id="outCliente">---</span></div>
+                    <div><strong>Área:</strong> <span id="outArea">0</span> m² (PD: <span id="outPD">0</span>m)</div>
+                    <div><strong>Região:</strong> <span id="outRegiao">Sudeste</span></div>
+                    <div><strong>Elétrica:</strong> <span id="outVoltagem">220V</span></div>
+                </div>
+            </div>
+
+            <div class="rpt-section">
+                <div class="rpt-title">2. Composição da Carga Térmica</div>
+                <table class="tech-table">
+                    <thead>
+                        <tr><th width="45%">Elemento</th><th width="30%">Detalhes</th><th width="25%">Carga (BTU/h)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Transmissão (Envelope)</td><td>Paredes/Teto</td><td id="valEnv">0</td></tr>
+                        <tr><td>Insolação (Vidros)</td><td>N:<span id="vN">0</span> S:<span id="vS">0</span> L:<span id="vL">0</span> O:<span id="vO">0</span></td><td id="valSol">0</td></tr>
+                        <tr><td>Ocupantes</td><td><span id="outPessQtd">0</span> Pessoas</td><td id="valPess">0</td></tr>
+                        <tr><td>Equipamentos</td><td>Total: <span id="outWattsTotal">0</span> Watts</td><td id="valEquip">0</td></tr>
+                        <tr style="background-color: #f1fcf5; color: #166534;"><td><strong>Renovação de Ar (PMOC)</strong></td><td>Vazão Requerida (Lei 13.589)</td><td><strong id="valPMOC">0 m³/h</strong></td></tr>
+                        <tr style="background: #f8fafc;"><td colspan="2" style="text-align: right;"><strong>Subtotal</strong></td><td id="valSub">0</td></tr>
+                        <tr><td>Fator de Segurança (10%)</td><td>Infiltração/Perdas</td><td id="valSeg">0</td></tr>
+                        <tr><td>TOTAL GERAL</td><td></td><td style="color: #0369a1; font-size: 16px;" id="valTotal">0</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="rpt-section" id="rptEquipListBlock" style="display:none; border: 1px dashed #cbd5e1; padding: 10px; border-radius: 4px;">
+                <div style="font-size: 10px; font-weight: 700; color: #64748b; margin-bottom: 5px;">EQUIPAMENTOS CONSIDERADOS:</div>
+                <div id="rptEquipListText" style="font-size: 11px; color: #334155;"></div>
+            </div>
+
+             <div class="rpt-section" style="margin-top: 15px;">
+                <div class="rpt-title">3. Especificação & Retorno Financeiro</div>
+                <div class="final-box">
+                    <div>
+                        <span style="display:block; font-size: 10px; text-transform: uppercase; color: #0284c7; font-weight: 700;">Capacidade Sugerida</span>
+                        <span style="font-size: 16px; font-weight: 700; color: #0f172a;" id="recNome">Split Hi-Wall</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="final-val" id="recCap">0</span>
+                        <span style="font-size: 12px; color: #64748b; font-weight: 600;">BTU/h</span>
+                    </div>
+                </div>
+
+                <div class="eco-pdf-box">
+                    <div class="eco-item">Custo Mensal Estimado (Convencional)<br><strong><span id="pdfCustConv">R$ 00,00</span></strong></div>
+                    <div class="eco-item" style="border-left: 1px solid #10b981; padding-left: 15px;">
+                        Custo Mensal Estimado (Inverter)<br><strong><span id="pdfCustInv">R$ 00,00</span></strong>
+                    </div>
+                    <div class="eco-item" style="color: #047857; font-weight:bold; padding-top:5px;">
+                        Economia/Mês: <span id="pdfEcon">R$ 00,00</span>
+                    </div>
+                </div>
+             </div>
+
+            <div class="footer">
+                <strong>ARCH CLIMATIZAÇÃO - SOLUÇÕES EM ENGENHARIA</strong><br>
+                Este documento é um estudo preliminar de carga térmica para fins de orçamento e dimensionamento. 
+                Não substitui projetos executivos de infraestrutura elétrica ou hidráulica. 
+                A instalação deve ser realizada por técnico credenciado seguindo as normas NBR.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- FUNÇÕES DE FLUXO ---
+        function resetForm() {
+            if(confirm('Tem certeza? Isso apagará todos os dados atuais.')) {
+                document.querySelectorAll('input').forEach(el => el.value = '');
+                document.getElementById('inPD').value = '2.8';
+                document.getElementById('inPessoas').value = '2';
+                document.getElementById('inArea').value = '20';
+                document.getElementById('inTarifa').value = '0.90';
+                document.getElementById('inHoras').value = '8';
+                addedEquips = [];
+                updateEquipUI();
+                localStorage.removeItem('archData');
+                calc();
+            }
+        }
+
+        function copyWhatsapp() {
+            const cli = document.getElementById('inCliente').value || "Cliente";
+            const cap = document.getElementById('recCap').innerText;
+            const nome = document.getElementById('recNome').innerText;
+            const econ = document.getElementById('pdfEcon').innerText;
+            const text = `❄️ *Orçamento ARCH Climatização*\n\n👤 Cliente: ${cli}\n🔥 Carga Térmica: *${cap}*\n✅ Equipamento: *${nome}*\n💰 Economia estimada (Inverter): *${econ}/mês*\n\nSegue abaixo o laudo técnico completo em PDF. 👇`;
+            navigator.clipboard.writeText(text).then(() => { alert("Resumo copiado! Agora cole no WhatsApp do cliente."); });
+        }
+
+        // --- LOCAL STORAGE ---
+        function saveState() {
+            const state = { inputs: {}, equips: addedEquips };
+            document.querySelectorAll('input, select').forEach(el => { if(el.id && el.id !== 'inCustomWatts') state.inputs[el.id] = el.value; });
+            localStorage.setItem('archData', JSON.stringify(state));
+            const status = document.getElementById('saveStatus');
+            status.style.opacity = '1';
+            setTimeout(() => status.style.opacity = '0', 2000);
+        }
+
+        function loadState() {
+            const data = localStorage.getItem('archData');
+            if(data) {
+                const state = JSON.parse(data);
+                for (const [id, val] of Object.entries(state.inputs)) { const el = document.getElementById(id); if(el) el.value = val; }
+                if(state.equips) { addedEquips = state.equips; updateEquipUI(); }
+                calc();
+            }
+        }
+
+        // --- EQUIPAMENTOS ---
+        let addedEquips = [];
+        function toggleCustomInput() { const val = document.getElementById('selEquipList').value; document.getElementById('divCustomWatts').style.display = val.startsWith('custom') ? 'block' : 'none'; }
+        function addEquip() {
+            const sel = document.getElementById('selEquipList'); const [key, stdWatts] = sel.value.split('|');
+            let watts = parseFloat(stdWatts); let name = sel.options[sel.selectedIndex].text.split('(')[0].trim();
+            if (key === 'custom') { const custVal = parseFloat(document.getElementById('inCustomWatts').value); if (!custVal || custVal <= 0) return; watts = custVal; name = "Div."; }
+            addedEquips.push({ name: name, w: watts }); document.getElementById('inCustomWatts').value = ''; updateEquipUI(); saveState();
+        }
+        function removeEquip(index) { addedEquips.splice(index, 1); updateEquipUI(); saveState(); }
+        function updateEquipUI() {
+            const ul = document.getElementById('ulEquipList'); ul.innerHTML = ''; let totalW = 0; let reportText = [];
+            addedEquips.forEach((item, index) => { totalW += item.w; ul.innerHTML += `<li class="equip-item"><span>${item.name} (${item.w}W)</span><span class="btn-remove" onclick="removeEquip(${index})">x</span></li>`; reportText.push(`${item.name} (${item.w}W)`); });
+            document.getElementById('displayTotalWatts').innerText = totalW; document.getElementById('inWatts').value = totalW;
+            const rptBlock = document.getElementById('rptEquipListBlock');
+            if (addedEquips.length > 0) { rptBlock.style.display = 'block'; document.getElementById('rptEquipListText').innerText = reportText.join(', '); } else { rptBlock.style.display = 'none'; }
+            calc();
+        }
+
+        // --- CÁLCULO ---
+        document.getElementById('outData').innerText = new Date().toLocaleDateString('pt-BR');
+        document.getElementById('outRef').innerText = "ORC-" + Math.floor(Math.random()*10000);
+        document.querySelectorAll('input, select').forEach(el => { el.addEventListener('change', saveState); el.addEventListener('input', () => { calc(); clearTimeout(window.saveTimeout); window.saveTimeout = setTimeout(saveState, 1000); }); });
+
+        function calc() {
+            const area = parseFloat(document.getElementById('inArea').value) || 0;
+            const pd = parseFloat(document.getElementById('inPD').value) || 2.8;
+            const fatorRegiao = parseFloat(document.getElementById('inRegiao').value);
+            const uTeto = parseFloat(document.getElementById('inTeto').value);
+            const uParede = parseFloat(document.getElementById('inParede').value);
+            const winS = parseFloat(document.getElementById('winS').value) || 0;
+            const winN = parseFloat(document.getElementById('winN').value) || 0;
+            const winL = parseFloat(document.getElementById('winL').value) || 0;
+            const winO = parseFloat(document.getElementById('winO').value) || 0;
+            const cortina = parseFloat(document.getElementById('inCortina').value);
+            const pessoas = parseFloat(document.getElementById('inPessoas').value) || 0;
+            const ativ = parseFloat(document.getElementById('inAtiv').value);
+            const watts = parseFloat(document.getElementById('inWatts').value) || 0;
+
+            const qTeto = area * uTeto * fatorRegiao;
+            const vidrosTotal = winS+winN+winL+winO;
+            let paredeArea = (Math.sqrt(area)*4*pd) - vidrosTotal; if(paredeArea < 0) paredeArea = 0;
+            const qParede = (paredeArea * uParede * fatorRegiao) * 0.6; 
+            const qEnv = qTeto + qParede;
+            const qSol = ((winS*150) + (winN*450) + (winL*550) + (winO*800)) * cortina * fatorRegiao;
+            const qPess = pessoas * ativ;
+            const qEquip = watts * 3.41;
+            const sub = qEnv + qSol + qPess + qEquip;
+            const seg = sub * 0.10;
+            const total = Math.ceil((sub + seg)/100)*100;
+
+            const vazaoPMOC = Math.ceil(pessoas * 27);
+            const tarifa = parseFloat(document.getElementById('inTarifa').value) || 0;
+            const horas = parseFloat(document.getElementById('inHoras').value) || 0;
+            const kwConv = (total / 10.5) / 1000; const kwInv = (total / 18.0) / 1000;
+            const custoC = kwConv * horas * 30 * tarifa; const custoI = kwInv * horas * 30 * tarifa; const econ = custoC - custoI;
+
+            const fmt = n => Math.round(n).toLocaleString('pt-BR');
+            const fmtM = n => n.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+            document.getElementById('resCustConv').innerText = "R$ " + fmtM(custoC); document.getElementById('resCustInv').innerText = "R$ " + fmtM(custoI);
+            document.getElementById('outCliente').innerText = document.getElementById('inCliente').value;
+            document.getElementById('outArea').innerText = area; document.getElementById('outPD').innerText = pd;
+            document.getElementById('outRegiao').innerText = document.getElementById('inRegiao').options[document.getElementById('inRegiao').selectedIndex].text;
+            document.getElementById('outVoltagem').innerText = document.getElementById('inVolt').value;
+            document.getElementById('valEnv').innerText = fmt(qEnv);
+            document.getElementById('vN').innerText = winN; document.getElementById('vS').innerText = winS;
+            document.getElementById('vL').innerText = winL; document.getElementById('vO').innerText = winO;
+            document.getElementById('valSol').innerText = fmt(qSol);
+            document.getElementById('outPessQtd').innerText = pessoas; document.getElementById('valPess').innerText = fmt(qPess);
+            document.getElementById('outWattsTotal').innerText = watts; document.getElementById('valEquip').innerText = fmt(qEquip);
+            document.getElementById('valPMOC').innerText = vazaoPMOC + " m³/h";
+            document.getElementById('valSub').innerText = fmt(sub); document.getElementById('valSeg').innerText = fmt(seg);
+            document.getElementById('valTotal').innerText = fmt(total) + " BTU/h";
+
+            const caps = [9000,12000,18000,24000,30000,36000,48000,60000,80000];
+            let rec = caps.find(c => c >= total) || total;
+            document.getElementById('recCap').innerText = rec.toLocaleString('pt-BR');
+            let nome = rec > 30000 ? (rec > 60000 ? "VRF / Multi" : "Cassete/Piso-Teto") : "Split Hi-Wall";
+            document.getElementById('recNome').innerText = nome;
+
+            document.getElementById('pdfCustConv').innerText = "R$ " + fmtM(custoC); document.getElementById('pdfCustInv').innerText = "R$ " + fmtM(custoI); document.getElementById('pdfEcon').innerText = "R$ " + fmtM(econ);
+        }
+
+        // --- IMPRESSÃO ---
+        function printPDF() {
+            const cliente = document.getElementById('inCliente').value || "Doc";
+            const el = document.getElementById('paper');
+            el.classList.add('print-mode');
+            const opt = {
+                margin: [0,0,0,0],
+                filename: `Prop_${cliente}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, scrollY: 0 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: 'avoid-all' }
+            };
+            html2pdf().set(opt).from(el).save().then(() => { el.classList.remove('print-mode'); });
+        }
+
+        // Init
+        loadState();
+    </script>
+</body>
+</html>
